@@ -1,0 +1,1286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Speak & Play: Speech Therapy Helper</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :root {
+            --primary: #4a90e2;
+            --secondary: #7ed321;
+            --accent: #ff6b6b;
+            --light: #f9f9fb;
+            --dark: #333333;
+            --yellow: #fff9c4;
+            --gray: #f5f5f5;
+            --border-radius: 20px;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        html, body {
+            height: 100%;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--light);
+            color: var(--dark);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            flex: 1;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            padding: 25px 20px;
+            background: linear-gradient(135deg, var(--primary), #5fa3ff);
+            color: white;
+            border-radius: 0 0 var(--border-radius) var(--border-radius);
+            margin-bottom: 25px;
+            box-shadow: var(--shadow);
+        }
+
+        h1 {
+            font-size: clamp(1.8rem, 5vw, 2.5rem);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .subtitle {
+            font-size: clamp(1rem, 3vw, 1.2rem);
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Screens */
+        .screen {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Home Screen */
+        .welcome-card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: var(--shadow);
+        }
+
+        .welcome-card h2 {
+            color: var(--primary);
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+        }
+
+        .how-to-use {
+            background: var(--yellow);
+            border-radius: var(--border-radius);
+            padding: 20px;
+            margin: 25px 0;
+            border-left: 5px solid var(--accent);
+        }
+
+        .how-to-use h3 {
+            color: var(--accent);
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+
+        .how-to-use ol {
+            padding-left: 20px;
+            margin-bottom: 15px;
+        }
+
+        .how-to-use li {
+            margin-bottom: 10px;
+        }
+
+        /* Level Selector */
+        .level-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 15px;
+            margin: 30px 0;
+        }
+
+        .level-card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 25px 15px;
+            text-align: center;
+            text-decoration: none;
+            display: block;
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow);
+            border: 3px solid transparent;
+            cursor: pointer;
+        }
+
+        .level-card:hover, .level-card:active {
+            transform: translateY(-5px);
+            border-color: var(--primary);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .level-emoji {
+            font-size: 3.5rem;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .level-title {
+            font-size: 1.1rem;
+            color: var(--dark);
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .level-desc {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        /* Parent Coaching */
+        .coaching-section {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 25px;
+            margin: 30px 0;
+            box-shadow: var(--shadow);
+        }
+
+        .tip-card {
+            background: var(--yellow);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+            border-left: 5px solid var(--secondary);
+        }
+
+        .tip-card h4 {
+            color: var(--secondary);
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+        }
+
+        /* Therapy Activity */
+        .activity-screen {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: var(--shadow);
+            text-align: center;
+        }
+
+        .activity-emoji {
+            font-size: 6rem;
+            margin: 30px 0;
+            display: block;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .activity-title {
+            font-size: 1.8rem;
+            color: var(--primary);
+            margin-bottom: 20px;
+        }
+
+        .parent-instruction {
+            font-size: 1.4rem;
+            background: var(--gray);
+            padding: 20px;
+            border-radius: 15px;
+            margin: 25px 0;
+            line-height: 1.5;
+            font-weight: 500;
+        }
+
+        .parent-tip-box {
+            background: var(--yellow);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 25px 0;
+            text-align: left;
+            border-left: 5px solid var(--accent);
+        }
+
+        .parent-tip-box h4 {
+            color: var(--accent);
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: var(--gray);
+            border-radius: 4px;
+            margin: 30px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--secondary);
+            width: 0%;
+            transition: width 0.5s ease;
+            border-radius: 4px;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-block;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 16px 32px;
+            font-size: 1.1rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            font-weight: 600;
+            text-align: center;
+            margin: 10px;
+            min-width: 160px;
+            box-shadow: 0 4px 8px rgba(74, 144, 226, 0.3);
+        }
+
+        .btn:hover, .btn:active {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(74, 144, 226, 0.4);
+            background: #3a80d2;
+        }
+
+        .btn-secondary {
+            background: var(--secondary);
+            box-shadow: 0 4px 8px rgba(126, 211, 33, 0.3);
+        }
+
+        .btn-secondary:hover, .btn-secondary:active {
+            background: #6dc21a;
+            box-shadow: 0 6px 12px rgba(126, 211, 33, 0.4);
+        }
+
+        .btn-accent {
+            background: var(--accent);
+            box-shadow: 0 4px 8px rgba(255, 107, 107, 0.3);
+        }
+
+        .btn-accent:hover, .btn-accent:active {
+            background: #ff5252;
+            box-shadow: 0 6px 12px rgba(255, 107, 107, 0.4);
+        }
+
+        .button-group {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            margin: 30px 0;
+        }
+
+        /* Footer */
+        footer {
+            background: var(--gray);
+            color: #666;
+            text-align: center;
+            padding: 25px 20px;
+            margin-top: 40px;
+            font-size: 0.9rem;
+            border-top: 3px solid var(--primary);
+        }
+
+        /* Navigation */
+        .nav-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--gray);
+        }
+
+        .back-btn {
+            background: none;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+            padding: 10px 20px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .back-btn:hover, .back-btn:active {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* Completion Screen */
+        .completion-screen {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .celebration-emoji {
+            font-size: 5rem;
+            margin: 30px 0;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .level-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 12px;
+            }
+            
+            .level-card {
+                padding: 20px 10px;
+            }
+            
+            .level-emoji {
+                font-size: 2.8rem;
+            }
+            
+            .activity-emoji {
+                font-size: 5rem;
+            }
+            
+            .parent-instruction {
+                font-size: 1.2rem;
+                padding: 15px;
+            }
+            
+            .btn {
+                padding: 14px 28px;
+                font-size: 1rem;
+                min-width: 140px;
+            }
+            
+            .button-group {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .level-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .activity-emoji {
+                font-size: 4rem;
+            }
+            
+            h1 {
+                font-size: 1.6rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1><span aria-label="Speech Bubble">💬</span> Speak & Play</h1>
+        <p class="subtitle">Parent-guided speech therapy activities for toddlers</p>
+    </header>
+
+    <main class="container">
+        <!-- Home Screen -->
+        <section id="home-screen" class="screen active">
+            <div class="welcome-card">
+                <h2>Welcome, Parent! 👋</h2>
+                <p>This app helps you support your speech-delayed or nonverbal toddler through daily guided sessions. Every activity is play-based and designed by speech therapy principles.</p>
+                <p><strong>Remember:</strong> Short, happy sessions are better than long, stressful ones. Celebrate all attempts!</p>
+            </div>
+
+            <div class="how-to-use">
+                <h3>📚 How to Use This App</h3>
+                <ol>
+                    <li><strong>Choose a level</strong> that matches your child's current skills</li>
+                    <li><strong>Sit together</strong> in a quiet, distraction-free space</li>
+                    <li><strong>Follow the parent instructions</strong> exactly as written</li>
+                    <li><strong>Pause and wait</strong> 5-10 seconds after each prompt</li>
+                    <li><strong>Celebrate all attempts</strong> - sounds, looks, points, or gestures!</li>
+                    <li><strong>Keep it fun</strong> - stop before frustration sets in</li>
+                </ol>
+            </div>
+
+            <h2 style="text-align: center; margin: 30px 0 20px; color: var(--primary);">Choose a Level to Start</h2>
+            
+            <div class="level-grid">
+                <!-- Level 1 -->
+                <div class="level-card" data-level="1" role="button" tabindex="0" aria-label="Level 1: Connection and Play">
+                    <span class="level-emoji" aria-hidden="true">👋</span>
+                    <div class="level-title">Level 1</div>
+                    <div class="level-desc">Connection & Play</div>
+                </div>
+
+                <!-- Level 2 -->
+                <div class="level-card" data-level="2" role="button" tabindex="0" aria-label="Level 2: Imitation and Gestures">
+                    <span class="level-emoji" aria-hidden="true">👏</span>
+                    <div class="level-title">Level 2</div>
+                    <div class="level-desc">Imitation & Gestures</div>
+                </div>
+
+                <!-- Level 3 -->
+                <div class="level-card" data-level="3" role="button" tabindex="0" aria-label="Level 3: Choices and First Words">
+                    <span class="level-emoji" aria-hidden="true">🍎</span>
+                    <div class="level-title">Level 3</div>
+                    <div class="level-desc">Choices & First Words</div>
+                </div>
+
+                <!-- Level 4 -->
+                <div class="level-card" data-level="4" role="button" tabindex="0" aria-label="Level 4: Daily Routines and Core Words">
+                    <span class="level-emoji" aria-hidden="true">🧃</span>
+                    <div class="level-title">Level 4</div>
+                    <div class="level-desc">Daily Routines & Core Words</div>
+                </div>
+
+                <!-- Level 5 -->
+                <div class="level-card" data-level="5" role="button" tabindex="0" aria-label="Level 5: Feelings and Simple Conversation">
+                    <span class="level-emoji" aria-hidden="true">❤️</span>
+                    <div class="level-title">Level 5</div>
+                    <div class="level-desc">Feelings & Conversation</div>
+                </div>
+
+                <!-- Level 6 -->
+                <div class="level-card" data-level="6" role="button" tabindex="0" aria-label="Level 6: Naming and Vocabulary">
+                    <span class="level-emoji" aria-hidden="true">🐶</span>
+                    <div class="level-title">Level 6</div>
+                    <div class="level-desc">Naming & Vocabulary</div>
+                </div>
+
+                <!-- Level 7 -->
+                <div class="level-card" data-level="7" role="button" tabindex="0" aria-label="Level 7: Actions and Verbs">
+                    <span class="level-emoji" aria-hidden="true">🏃</span>
+                    <div class="level-title">Level 7</div>
+                    <div class="level-desc">Actions & Verbs</div>
+                </div>
+
+                <!-- Level 8 -->
+                <div class="level-card" data-level="8" role="button" tabindex="0" aria-label="Level 8: Location and Directions">
+                    <span class="level-emoji" aria-hidden="true">🔼</span>
+                    <div class="level-title">Level 8</div>
+                    <div class="level-desc">Location & Directions</div>
+                </div>
+            </div>
+
+            <div style="text-align: center; margin: 40px 0;">
+                <button class="btn btn-accent" id="coaching-btn">💡 How Can I Help My Child Talk?</button>
+            </div>
+        </section>
+
+        <!-- Parent Coaching Screen -->
+        <section id="coaching-screen" class="screen">
+            <div class="nav-bar">
+                <button class="back-btn" id="back-from-coaching">← Back to Home</button>
+                <h2 style="color: var(--primary);">Parent Coaching</h2>
+            </div>
+
+            <div class="coaching-section">
+                <h2 style="color: var(--primary); margin-bottom: 25px; text-align: center;">💡 How Can I Help My Child Talk?</h2>
+                
+                <div class="tip-card">
+                    <h4>🗣️ Model Words Clearly</h4>
+                    <p>Speak slowly and clearly, emphasizing key words. Use simple, short phrases at your child's level.</p>
+                </div>
+
+                <div class="tip-card">
+                    <h4>⏳ Wait and Listen</h4>
+                    <p>After you speak, pause for 5-10 seconds. Give your child time to process and respond in their own way.</p>
+                </div>
+
+                <div class="tip-card">
+                    <h4>🎭 Use Your Body</h4>
+                    <p>Combine words with gestures, facial expressions, and body language. Point to objects as you name them.</p>
+                </div>
+
+                <div class="tip-card">
+                    <h4>🎉 Celebrate All Attempts</h4>
+                    <p>Praise any response - a sound, a look, a point, or a gesture. All communication is valid!</p>
+                </div>
+
+                <div class="tip-card">
+                    <h4>😄 Keep It Fun</h4>
+                    <p>Make learning playful. Follow your child's interests. Stop before frustration sets in.</p>
+                </div>
+
+                <div class="tip-card">
+                    <h4>🔄 Repeat Daily</h4>
+                    <p>Short, consistent practice (5-10 minutes) is more effective than occasional long sessions.</p>
+                </div>
+
+                <div class="tip-card">
+                    <h4>🏠 Use Daily Routines</h4>
+                    <p>Practice during meals, baths, car rides, and diaper changes. Real-life moments are the best teachers.</p>
+                </div>
+
+                <div class="tip-card">
+                    <h4>👂 Follow Their Lead</h4>
+                    <p>Notice what your child is looking at or interested in, then talk about that thing.</p>
+                </div>
+            </div>
+
+            <div style="text-align: center; margin-top: 30px;">
+                <button class="btn btn-secondary" id="start-practice-btn">Ready to Practice! 🚀</button>
+            </div>
+        </section>
+
+        <!-- Therapy Activity Screen -->
+        <section id="activity-screen" class="screen">
+            <div class="nav-bar">
+                <button class="back-btn" id="back-from-activity">← Back to Level</button>
+                <h2 id="current-level-title" style="color: var(--primary);">Level 1: Connection & Play</h2>
+            </div>
+
+            <div class="activity-screen">
+                <div class="activity-title" id="activity-title">Eye Contact Game</div>
+                
+                <span class="activity-emoji" id="activity-emoji" aria-label="Smiling Face">😊</span>
+                
+                <div class="parent-instruction" id="parent-instruction">
+                    "Look at my eyes! When I say 'peek-a-boo,' I'll hide my face."
+                </div>
+                
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill"></div>
+                </div>
+                
+                <div class="parent-tip-box">
+                    <h4><span aria-hidden="true">💡</span> Parent Tip</h4>
+                    <p id="parent-tip">Hold the toy near your face to encourage eye contact. If your child looks at your eyes, celebrate immediately with a big smile and "Good looking!"</p>
+                </div>
+                
+                <div class="button-group">
+                    <button class="btn" id="next-btn">Next Activity →</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Completion Screen -->
+        <section id="completion-screen" class="screen">
+            <div class="completion-screen">
+                <h2 style="color: var(--primary); margin-bottom: 20px;">Session Complete! 🎉</h2>
+                
+                <span class="celebration-emoji" aria-label="Party Popper">🎉</span>
+                
+                <div style="background: var(--yellow); padding: 25px; border-radius: var(--border-radius); margin: 30px 0;">
+                    <h3 style="color: var(--secondary); margin-bottom: 15px;">Great Job Today!</h3>
+                    <p>You've completed today's session. Remember to celebrate all attempts - every sound, look, or gesture is communication!</p>
+                    <p style="margin-top: 15px; font-weight: 600;">Try to practice these activities during your daily routines for best results.</p>
+                </div>
+                
+                <div class="button-group">
+                    <button class="btn" id="go-home-btn">🏠 Go to Home</button>
+                    <button class="btn btn-secondary" id="repeat-level-btn">🔁 Repeat Level</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        © 2026 Western Autism Parents Support Group (WAPS). All rights reserved.
+    </footer>
+
+    <script>
+        // Activity data for each level
+        const levelData = {
+            1: {
+                title: "Connection & Play",
+                activities: [
+                    {
+                        emoji: "😊",
+                        title: "Eye Contact Game",
+                        instruction: "Look at my eyes! When I say 'peek-a-boo,' I'll hide my face.",
+                        tip: "Hold the toy near your face to encourage eye contact. If your child looks at your eyes, celebrate immediately with a big smile and 'Good looking!'"
+                    },
+                    {
+                        emoji: "🤗",
+                        title: "Hug Time",
+                        instruction: "Hug me! Squeeze tight. Ready? One, two, three, hug!",
+                        tip: "Physical touch builds connection. Say 'hug' clearly as you demonstrate. Wait to see if your child leans in or opens arms."
+                    },
+                    {
+                        emoji: "🎈",
+                        title: "Balloon Play",
+                        instruction: "Let's tap the balloon! Tap, tap, tap. Your turn!",
+                        tip: "Use exaggerated movements and sounds. Pause after 'your turn' and wait 10 seconds for any response."
+                    },
+                    {
+                        emoji: "👶",
+                        title: "Mirror Play",
+                        instruction: "Look in the mirror! That's you! Point to your nose.",
+                        tip: "Stand behind your child so you both appear in the mirror. Point to facial features and name them slowly."
+                    },
+                    {
+                        emoji: "🪀",
+                        title: "Roll the Ball",
+                        instruction: "I'll roll the ball to you. Roll it back to me!",
+                        tip: "Sit facing each other with legs open. Model 'roll' with exaggerated arm motion. Celebrate any attempt to push the ball."
+                    },
+                    {
+                        emoji: "🫧",
+                        title: "Bubble Pop",
+                        instruction: "Look at the bubbles! Pop them with your finger. Pop!",
+                        tip: "Blow bubbles slowly. Say 'pop' each time one bursts. Give your child time to point or make sounds."
+                    },
+                    {
+                        emoji: "🪆",
+                        title: "Stacking Cups",
+                        instruction: "Let's stack the cups. Up, up, up! Crash them down!",
+                        tip: "Use simple action words: 'up,' 'down,' 'crash.' Demonstrate first, then hand your child a cup and wait."
+                    },
+                    {
+                        emoji: "📦",
+                        title: "In and Out",
+                        instruction: "Put the block IN the box. Now take it OUT.",
+                        tip: "Emphasize the words 'in' and 'out' with clear gestures. Hand your child a block and pause."
+                    },
+                    {
+                        emoji: "🎵",
+                        title: "Clap to Music",
+                        instruction: "Listen to the music! Clap your hands with me.",
+                        tip: "Start with slow, simple rhythms. Clap your child's hands together if needed, then gradually reduce help."
+                    },
+                    {
+                        emoji: "🛏️",
+                        title: "Blanket Peek",
+                        instruction: "Where's [child's name]? Peek-a-boo! There you are!",
+                        tip: "Use a light blanket or scarf. Build anticipation with 'Where's...?' Pause before revealing."
+                    }
+                ]
+            },
+            2: {
+                title: "Imitation & Gestures",
+                activities: [
+                    {
+                        emoji: "👏",
+                        title: "Clap Hands",
+                        instruction: "Watch me clap. Clap, clap, clap! Can you clap too?",
+                        tip: "Start with big, slow claps. Help your child by gently clapping their hands together, then fade the help."
+                    },
+                    {
+                        emoji: "👋",
+                        title: "Wave Hello",
+                        instruction: "Wave hello! Hi! Bye-bye!",
+                        tip: "Wave at family members, toys, or pictures. Make it a routine when people come and go."
+                    },
+                    {
+                        emoji: "👍",
+                        title: "Thumbs Up",
+                        instruction: "Good job! Thumbs up!",
+                        tip: "Use this gesture frequently when praising. Help your child form the gesture with gentle guidance."
+                    },
+                    {
+                        emoji: "🤚",
+                        title: "High Five",
+                        instruction: "Give me five! Up high!",
+                        tip: "Start with your hand close to your child's. Gradually move it higher as they learn the motion."
+                    },
+                    {
+                        emoji: "🙌",
+                        title: "Hands Up",
+                        instruction: "Hands up! Hooray!",
+                        tip: "Use during play or songs. Say 'up' as you raise your arms, then pause for imitation."
+                    },
+                    {
+                        emoji: "👐",
+                        title: "Big and Small",
+                        instruction: "Make your arms BIG! Now make them small.",
+                        tip: "Exaggerate the size difference. Use this with stories or songs about size."
+                    },
+                    {
+                        emoji: "🤏",
+                        title: "Tiny Pinch",
+                        instruction: "Pick up the cheerio with tiny fingers. Pinch, pinch!",
+                        tip: "Practice with small snacks or toys. Demonstrate the pincer grasp clearly."
+                    },
+                    {
+                        emoji: "👉",
+                        title: "Pointing Practice",
+                        instruction: "Point to the ball. Where's the ball?",
+                        tip: "Hold interesting objects at your child's eye level. Gently extend their finger to point if needed."
+                    },
+                    {
+                        emoji: "👂",
+                        title: "Listen Gesture",
+                        instruction: "Shhh, listen! I hear a bird.",
+                        tip: "Cup your hand behind your ear. Use this when you hear interesting sounds together."
+                    },
+                    {
+                        emoji: "🤫",
+                        title: "Quiet Sign",
+                        instruction: "Shhh, quiet time. Finger on lips.",
+                        tip: "Make it a game during calm moments. Practice before naps or bedtime."
+                    }
+                ]
+            },
+            3: {
+                title: "Choices & First Words",
+                activities: [
+                    {
+                        emoji: "🍎",
+                        title: "Apple or Banana",
+                        instruction: "Do you want APPLE or BANANA?",
+                        tip: "Hold up both options. Wait 10 seconds after asking. Accept any indication (look, point, sound)."
+                    },
+                    {
+                        emoji: "🚗",
+                        title: "Car or Ball",
+                        instruction: "Play with CAR or BALL?",
+                        tip: "Place toys slightly out of reach. Name each option clearly as you point to it."
+                    },
+                    {
+                        emoji: "📖",
+                        title: "Book Choice",
+                        instruction: "Which book? BLUE book or RED book?",
+                        tip: "Show two contrasting books. Emphasize the color words. Follow your child's gaze."
+                    },
+                    {
+                        emoji: "🥤",
+                        title: "Drink Time",
+                        instruction: "MILK or JUICE?",
+                        tip: "Use clear cups so your child can see the contents. Offer choices during natural routines."
+                    },
+                    {
+                        emoji: "🎵",
+                        title: "Song Choice",
+                        instruction: "TWINKLE star or ITSY spider?",
+                        tip: "Sing a bit of each song to remind your child. Use hand motions for both."
+                    },
+                    {
+                        emoji: "🛏️",
+                        title: "Blanket Choice",
+                        instruction: "BLUE blanket or GREEN blanket?",
+                        tip: "Offer comfort items. Accept touching or pulling as a choice."
+                    },
+                    {
+                        emoji: "🖍️",
+                        title: "Color Choice",
+                        instruction: "Draw with RED or BLUE?",
+                        tip: "Hold up two crayons. Name the color as you give it to your child."
+                    },
+                    {
+                        emoji: "🐻",
+                        title: "Toy Choice",
+                        instruction: "Bear or bunny?",
+                        tip: "Use toys your child knows well. Keep choices to two items maximum."
+                    },
+                    {
+                        emoji: "👕",
+                        title: "Clothing Choice",
+                        instruction: "STRIPED shirt or DINOSAUR shirt?",
+                        tip: "Offer visual choices when dressing. Describe the patterns simply."
+                    },
+                    {
+                        emoji: "🍪",
+                        title: "Snack Choice",
+                        instruction: "CRACKER or COOKIE?",
+                        tip: "Show both snacks in your hands. Wait for any communication attempt before giving."
+                    }
+                ]
+            },
+            4: {
+                title: "Daily Routines & Core Words",
+                activities: [
+                    {
+                        emoji: "🧃",
+                        title: "Drink Request",
+                        instruction: "Say 'MORE' if you want more juice.",
+                        tip: "Give a small amount first to create opportunities for 'more.' Use sign language if helpful."
+                    },
+                    {
+                        emoji: "🍽️",
+                        title: "All Done",
+                        instruction: "Say 'ALL DONE' when finished eating.",
+                        tip: "Model the hand motion (wave hands side to side). Use at the end of meals and activities."
+                    },
+                    {
+                        emoji: "🚪",
+                        title: "Open/Close",
+                        instruction: "OPEN the door. Now CLOSE it.",
+                        tip: "Practice with cabinets, boxes, and doors. Use hand-over-hand help initially."
+                    },
+                    {
+                        emoji: "🛁",
+                        title: "Bath Time",
+                        instruction: "IN the bath! SPLASH the water!",
+                        tip: "Use bath time for simple action words. Emphasize 'in,' 'out,' 'wet,' 'splash.'"
+                    },
+                    {
+                        emoji: "🛏️",
+                        title: "Sleep Time",
+                        instruction: "NIGHT-NIGHT. Time for SLEEP.",
+                        tip: "Create a consistent bedtime routine with the same words each night."
+                    },
+                    {
+                        emoji: "👕",
+                        title: "Dressing",
+                        instruction: "ARM IN. Other ARM IN. Shirt ON!",
+                        tip: "Break dressing into simple steps. Celebrate each small success."
+                    },
+                    {
+                        emoji: "🚗",
+                        title: "Car Routine",
+                        instruction: "IN the car. BUCKLE UP. Let's GO!",
+                        tip: "Use the same sequence and words every car trip. Pause before 'go' to wait for a sound."
+                    },
+                    {
+                        emoji: "🐕",
+                        title: "Pet Care",
+                        instruction: "FEED the dog. PAT the dog gently.",
+                        tip: "Involve your child in simple pet care routines. Model gentle touching."
+                    },
+                    {
+                        emoji: "📦",
+                        title: "Clean Up",
+                        instruction: "PUT IN. Toys IN the box.",
+                        tip: "Make clean-up a game. Use a special container and sing a clean-up song."
+                    },
+                    {
+                        emoji: "👋",
+                        title: "Greetings",
+                        instruction: "HI Grandma! BYE Grandma!",
+                        tip: "Practice greetings with family photos or video calls. Wave and say the words together."
+                    }
+                ]
+            },
+            5: {
+                title: "Feelings & Simple Conversation",
+                activities: [
+                    {
+                        emoji: "❤️",
+                        title: "Happy Face",
+                        instruction: "I'm HAPPY! Show me your happy face.",
+                        tip: "Make exaggerated happy expressions in a mirror together. Name the emotion clearly."
+                    },
+                    {
+                        emoji: "😢",
+                        title: "Sad Comfort",
+                        instruction: "You're SAD. I'll give you a HUG.",
+                        tip: "Label your child's emotions as they happen. Offer comfort and name the feeling."
+                    },
+                    {
+                        emoji: "😠",
+                        title: "Mad Feelings",
+                        instruction: "You're MAD! STOMP your feet. Then take a BREATH.",
+                        tip: "Teach simple coping strategies. Model deep breathing and calming actions."
+                    },
+                    {
+                        emoji: "😲",
+                        title: "Surprised!",
+                        instruction: "SURPRISE! Peek-a-boo!",
+                        tip: "Use unexpected but pleasant surprises. Make a big, excited face."
+                    },
+                    {
+                        emoji: "😴",
+                        title: "Tired Time",
+                        instruction: "You're SLEEPY. Time to REST.",
+                        tip: "Recognize and name tired signs. Create a calming pre-sleep routine."
+                    },
+                    {
+                        emoji: "🤢",
+                        title: "Not Feeling Well",
+                        instruction: "You don't feel GOOD. Let's rest.",
+                        tip: "Use simple words for sickness. Offer comfort and name what's happening."
+                    },
+                    {
+                        emoji: "🎉",
+                        title: "Excited!",
+                        instruction: "You're EXCITED! YAY!",
+                        tip: "Match your child's excitement level. Use animated facial expressions."
+                    },
+                    {
+                        emoji: "😐",
+                        title: "Just Okay",
+                        instruction: "You feel JUST OKAY. That's fine.",
+                        tip: "Not all feelings are big. Name neutral feelings too."
+                    },
+                    {
+                        emoji: "🤗",
+                        title: "Love You",
+                        instruction: "I LOVE YOU. Give a hug.",
+                        tip: "Say 'I love you' frequently. Use physical affection to reinforce the words."
+                    },
+                    {
+                        emoji: "😌",
+                        title: "Calm and Quiet",
+                        instruction: "We're CALM and QUIET. Shhh.",
+                        tip: "Practice calm moments together. Use soft voices and gentle touches."
+                    }
+                ]
+            },
+            6: {
+                title: "Naming & Vocabulary",
+                activities: [
+                    {
+                        emoji: "🐶",
+                        title: "Animal Sounds",
+                        instruction: "The DOG says WOOF WOOF! What does the cat say?",
+                        tip: "Use animal toys or pictures. Make the sounds exaggerated and fun."
+                    },
+                    {
+                        emoji: "🐱",
+                        title: "Cat or Dog",
+                        instruction: "Is it a CAT or a DOG?",
+                        tip: "Use clear photos or realistic toys. Point to features as you name them."
+                    },
+                    {
+                        emoji: "🦁",
+                        title: "Wild Animals",
+                        instruction: "That's a LION! ROAR!",
+                        tip: "Group animals by category (farm, jungle, pets). Use simple books or puzzles."
+                    },
+                    {
+                        emoji: "🚗",
+                        title: "Vehicle Names",
+                        instruction: "That's a TRUCK! BEEP BEEP!",
+                        tip: "Use toy vehicles or point out real ones. Emphasize the sound each makes."
+                    },
+                    {
+                        emoji: "✈️",
+                        title: "Things That Go",
+                        instruction: "AIRPLANE up in the sky!",
+                        tip: "Look at planes, cars, buses together. Use gestures to show movement."
+                    },
+                    {
+                        emoji: "🍎",
+                        title: "Fruit Basket",
+                        instruction: "APPLE, BANANA, ORANGE. Which do you like?",
+                        tip: "Use real fruit when possible. Let your child touch, smell, and taste."
+                    },
+                    {
+                        emoji: "🥦",
+                        title: "Vegetable Names",
+                        instruction: "BROCCOLI trees! CARROT orange!",
+                        tip: "Make vegetables fun with silly names. Use during meal preparation."
+                    },
+                    {
+                        emoji: "🔴",
+                        title: "Color Hunt",
+                        instruction: "Find something RED!",
+                        tip: "Start with primary colors. Hunt for items around the house."
+                    },
+                    {
+                        emoji: "📐",
+                        title: "Shape Finder",
+                        instruction: "That's a CIRCLE. Round and round.",
+                        tip: "Trace shapes with your finger. Use shape sorters or blocks."
+                    },
+                    {
+                        emoji: "👕",
+                        title: "Clothing Names",
+                        instruction: "SHIRT, PANTS, SHOES, HAT.",
+                        tip: "Name clothing during dressing. Use a doll or stuffed animal to practice."
+                    }
+                ]
+            },
+            7: {
+                title: "Actions & Verbs",
+                activities: [
+                    {
+                        emoji: "🏃",
+                        title: "Run Fast",
+                        instruction: "RUN fast! STOP!",
+                        tip: "Make it a game in a safe space. Use clear starting and stopping signals."
+                    },
+                    {
+                        emoji: "🛌",
+                        title: "Sleeping Game",
+                        instruction: "The bear is SLEEPING. Shhh!",
+                        tip: "Use stuffed animals to act out verbs. Whisper during 'sleeping.'"
+                    },
+                    {
+                        emoji: "🤸",
+                        title: "Jump Up",
+                        instruction: "JUMP up! One, two, THREE!",
+                        tip: "Hold your child's hands to help jumping. Count together for anticipation."
+                    },
+                    {
+                        emoji: "💨",
+                        title: "Blow Bubbles",
+                        instruction: "BLOW! Big bubbles!",
+                        tip: "Practice blowing without bubbles first (feathers, cotton balls)."
+                    },
+                    {
+                        emoji: "👐",
+                        title: "Clap Hands",
+                        instruction: "CLAP your hands! Loud! Soft!",
+                        tip: "Vary the volume and speed. Follow your child's lead sometimes."
+                    },
+                    {
+                        emoji: "🤲",
+                        title: "Give and Take",
+                        instruction: "GIVE me the ball. Now I'll GIVE it back.",
+                        tip: "Practice with favorite toys. Use an open hand gesture for 'give.'"
+                    },
+                    {
+                        emoji: "👀",
+                        title: "Look Here",
+                        instruction: "LOOK at the bird!",
+                        tip: "Point to interesting things. Wait for your child to follow your gaze."
+                    },
+                    {
+                        emoji: "👂",
+                        title: "Listen Carefully",
+                        instruction: "LISTEN to the music.",
+                        tip: "Practice active listening to different sounds. Cup your ear dramatically."
+                    },
+                    {
+                        emoji: "🤗",
+                        title: "Hug Time",
+                        instruction: "HUG your teddy. Gentle hugs.",
+                        tip: "Practice gentle touch with toys and people. Model appropriate pressure."
+                    },
+                    {
+                        emoji: "👋",
+                        title: "Wave Bye",
+                        instruction: "WAVE bye-bye to daddy.",
+                        tip: "Make waving part of daily routines. Use consistent people and times."
+                    }
+                ]
+            },
+            8: {
+                title: "Location & Directions",
+                activities: [
+                    {
+                        emoji: "🔼",
+                        title: "In the Box",
+                        instruction: "Put the block IN the box.",
+                        tip: "Use a clear container so your child can see 'in.' Contrast with 'out.'"
+                    },
+                    {
+                        emoji: "📦",
+                        title: "Under the Table",
+                        instruction: "The ball went UNDER the table!",
+                        tip: "Make toys disappear and reappear from under things. Build anticipation."
+                    },
+                    {
+                        emoji: "🛋️",
+                        title: "On the Couch",
+                        instruction: "Sit ON the couch. Not UNDER!",
+                        tip: "Use furniture your child knows well. Make wrong placements silly."
+                    },
+                    {
+                        emoji: "🚪",
+                        title: "Behind the Door",
+                        instruction: "I'm hiding BEHIND the door!",
+                        tip: "Play peek-a-boo with location words. Say the word as you appear."
+                    },
+                    {
+                        emoji: "🌳",
+                        title: "Next To",
+                        instruction: "Stand NEXT TO mommy.",
+                        tip: "Use physical guidance initially. Practice with family members."
+                    },
+                    {
+                        emoji: "🪑",
+                        title: "Between Chairs",
+                        instruction: "Walk BETWEEN the chairs.",
+                        tip: "Create simple obstacle courses. Guide your child through physically at first."
+                    },
+                    {
+                        emoji: "🪟",
+                        title: "In Front Of",
+                        instruction: "Stand IN FRONT OF the window.",
+                        tip: "Use mirrors so your child can see their position relative to objects."
+                    },
+                    {
+                        emoji: "🏠",
+                        title: "Around the House",
+                        instruction: "We're going AROUND the table.",
+                        tip: "Make walking paths around furniture. Hold hands and say 'around' as you go."
+                    },
+                    {
+                        emoji: "🪜",
+                        title: "Up and Down",
+                        instruction: "Go UP the stairs. Now DOWN.",
+                        tip: "Practice on small steps first. Say the words with each movement."
+                    },
+                    {
+                        emoji: "🎯",
+                        title: "Over the Bridge",
+                        instruction: "Step OVER the pillow.",
+                        tip: "Create safe 'bridges' with pillows or blankets. Make it a fun challenge."
+                    }
+                ]
+            }
+        };
+
+        // Game State
+        const gameState = {
+            currentScreen: 'home',
+            currentLevel: 1,
+            currentActivity: 0,
+            totalActivities: 10
+        };
+
+        // DOM Elements
+        const screens = {
+            home: document.getElementById('home-screen'),
+            coaching: document.getElementById('coaching-screen'),
+            activity: document.getElementById('activity-screen'),
+            completion: document.getElementById('completion-screen')
+        };
+
+        const levelCards = document.querySelectorAll('.level-card');
+        const coachingBtn = document.getElementById('coaching-btn');
+        const backFromCoaching = document.getElementById('back-from-coaching');
+        const startPracticeBtn = document.getElementById('start-practice-btn');
+        const backFromActivity = document.getElementById('back-from-activity');
+        const nextBtn = document.getElementById('next-btn');
+        const goHomeBtn = document.getElementById('go-home-btn');
+        const repeatLevelBtn = document.getElementById('repeat-level-btn');
+
+        // Activity display elements
+        const currentLevelTitle = document.getElementById('current-level-title');
+        const activityTitle = document.getElementById('activity-title');
+        const activityEmoji = document.getElementById('activity-emoji');
+        const parentInstruction = document.getElementById('parent-instruction');
+        const parentTip = document.getElementById('parent-tip');
+        const progressFill = document.getElementById('progress-fill');
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            setupEventListeners();
+        });
+
+        // Event Listeners
+        function setupEventListeners() {
+            // Level selection
+            levelCards.forEach(card => {
+                card.addEventListener('click', handleLevelSelect);
+                card.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        handleLevelSelect(e);
+                    }
+                });
+            });
+
+            // Navigation buttons
+            coachingBtn.addEventListener('click', () => showScreen('coaching'));
+            backFromCoaching.addEventListener('click', () => showScreen('home'));
+            startPracticeBtn.addEventListener('click', () => showScreen('activity'));
+            backFromActivity.addEventListener('click', () => showScreen('home'));
+            nextBtn.addEventListener('click', nextActivity);
+            goHomeBtn.addEventListener('click', () => showScreen('home'));
+            repeatLevelBtn.addEventListener('click', repeatLevel);
+        }
+
+        // Screen Management
+        function showScreen(screenName) {
+            // Hide all screens
+            Object.values(screens).forEach(screen => {
+                screen.classList.remove('active');
+            });
+
+            // Show requested screen
+            screens[screenName].classList.add('active');
+            gameState.currentScreen = screenName;
+
+            // Special setup for activity screen
+            if (screenName === 'activity') {
+                loadActivity();
+            }
+        }
+
+        // Level Selection
+        function handleLevelSelect(event) {
+            const level = parseInt(event.currentTarget.dataset.level);
+            gameState.currentLevel = level;
+            gameState.currentActivity = 0;
+            
+            // Update level title
+            const levelDataObj = levelData[level];
+            currentLevelTitle.textContent = `Level ${level}: ${levelDataObj.title}`;
+            
+            showScreen('activity');
+        }
+
+        // Activity Management
+        function loadActivity() {
+            const levelDataObj = levelData[gameState.currentLevel];
+            const activity = levelDataObj.activities[gameState.currentActivity];
+            
+            // Update display
+            activityTitle.textContent = activity.title;
+            activityEmoji.textContent = activity.emoji;
+            activityEmoji.setAttribute('aria-label', activity.title);
+            parentInstruction.textContent = activity.instruction;
+            parentTip.textContent = activity.tip;
+            
+            // Update progress
+            const progress = ((gameState.currentActivity + 1) / levelDataObj.activities.length) * 100;
+            progressFill.style.width = `${progress}%`;
+        }
+
+        function nextActivity() {
+            const levelDataObj = levelData[gameState.currentLevel];
+            
+            gameState.currentActivity++;
+            
+            if (gameState.currentActivity < levelDataObj.activities.length) {
+                loadActivity();
+            } else {
+                showScreen('completion');
+            }
+        }
+
+        function repeatLevel() {
+            gameState.currentActivity = 0;
+            showScreen('activity');
+        }
+    </script>
+</body>
+</html>
